@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BOUNCE — Arcade Engine</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'primary': '#D90429',
+            'on-primary': '#FFFFFF',
+            'primary-hover': '#BF0022',
+            'primary-soft': '#FFEDEB',
+            'on-primary-soft': '#68000E',
+            'secondary': '#0077B6',
+            'on-secondary': '#FFFFFF',
+            'secondary-hover': '#006399',
+            'secondary-soft': '#E7F2FF',
+            'on-secondary-soft': '#003352',
+            'accent': '#FFD166',
+            'on-accent': '#1A222D',
+            'slate-nav': '#1A222D',
+            'on-slate-nav': '#F8FAFC',
+            'slate-card': '#26303E',
+            'on-slate-card': '#F8FAFC',
+            'slate-border': '#354254',
+            'slate-muted': '#94A3B8',
+            'workspace-bg': '#F1F5F9',
+            'workspace-card': '#FFFFFF',
+            'on-workspace-card': '#0F172A',
+            'workspace-muted': '#475569',
+            'workspace-border': '#E2E8F0',
+            'sky-canvas': '#63B3ED',
+            'meadow-green': '#2B9348',
+            'success': '#15803D',
+            'on-success': '#FFFFFF',
+            'success-soft': '#DCFCE7',
+            'on-success-soft': '#14532D',
+            'warning': '#B45309',
+            'on-warning': '#FFFFFF',
+            'error': '#BA1A1A',
+            'on-error': '#FFFFFF',
+          },
+          borderRadius: {
+            'sm': '6px',
+            'DEFAULT': '10px',
+            'md': '12px',
+            'lg': '16px',
+            'xl': '20px',
+            'full': '9999px',
+          },
+          spacing: {
+            'gutter-xs': '4px',
+            'gutter-sm': '8px',
+            'gutter-md': '12px',
+            'gutter-lg': '16px',
+            'gutter-xl': '24px',
+            'section': '32px',
+            'page-margin': '24px',
+          },
+          fontFamily: {
+            'display': ['"Space Grotesk"', 'sans-serif'],
+            'headline': ['"Space Grotesk"', 'sans-serif'],
+            'title': ['"Inter"', 'sans-serif'],
+            'body': ['"Inter"', 'sans-serif'],
+            'label': ['"Inter"', 'sans-serif'],
+            'mono': ['"Space Mono"', 'monospace'],
+          },
+          fontSize: {
+            'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+            'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+            'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+            'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+            'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+            'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+            'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+            'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+            'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.4px', fontWeight: '700' }],
+            'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.6px', fontWeight: '700' }],
+            'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '700' }],
+            'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+          },
+          transitionDuration: {
+            'state-change': '100ms',
+            'surface-enter': '200ms',
+            'surface-exit': '150ms',
+          },
+          transitionTimingFunction: {
+            'state-change': 'ease-out',
+            'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+            'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body id="app-body" class="bg-slate-nav text-on-slate-nav font-body min-h-screen flex flex-col">
+
+  <!-- Persistent Top Global Navigation Bar (#1A222D) -->
+  <header class="w-full bg-slate-nav border-b border-slate-border sticky top-0 z-30">
+    <div class="max-w-[1440px] mx-auto px-gutter-lg lg:px-page-margin min-h-[64px] py-gutter-sm flex flex-wrap items-center justify-between gap-gutter-md">
+      <!-- Left: Brand + Stat Counters -->
+      <div class="flex items-center gap-gutter-xl">
+        <button id="nav-brand-btn" type="button" class="flex items-center gap-gutter-md text-left rounded-md">
+          <span class="w-8 h-8 rounded-full glossy-ball inline-block shrink-0" aria-hidden="true"></span>
+          <span class="flex flex-col">
+            <span class="font-headline text-title-lg text-on-slate-nav uppercase tracking-wider leading-none">BOUNCE</span>
+            <span class="font-mono text-mono-sm text-slate-muted uppercase tracking-widest">ARCADE ENGINE</span>
+          </span>
+        </button>
+
+        <div class="hidden md:flex items-center gap-gutter-lg pl-gutter-lg border-l border-slate-border">
+          <div class="flex items-center gap-gutter-xs" title="Lives">
+            <span class="w-3.5 h-3.5 rounded-full glossy-ball inline-block" aria-hidden="true"></span>
+            <span id="nav-lives" class="font-mono text-mono-md text-on-slate-nav tabular-nums">03</span>
+          </div>
+          <div class="flex items-center gap-gutter-xs" title="Golden Rings">
+            <span class="w-3.5 h-3.5 rounded-full border-2 border-accent inline-block" aria-hidden="true"></span>
+            <span id="nav-rings" class="font-mono text-mono-md text-accent tabular-nums">00/06</span>
+          </div>
+          <div class="flex items-center gap-gutter-xs" title="Score">
+            <span class="material-symbols-outlined text-accent text-title-md" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">emoji_events</span>
+            <span id="nav-score" class="font-mono text-mono-md text-on-slate-nav tabular-nums">00,000</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Center: Segmented Navigation Tabs -->
+      <nav aria-label="Primary game navigation" class="order-3 lg:order-2 w-full lg:w-auto flex justify-center">
+        <div role="tablist" aria-label="Game modes" class="inline-flex items-center gap-gutter-xs p-gutter-xs rounded-md bg-slate-card border border-slate-border">
+          <button id="tab-btn-title" data-view-tab="title" role="tab" aria-selected="true" type="button" class="px-gutter-lg py-gutter-sm rounded-sm bg-primary text-on-primary font-label uppercase transition-colors duration-state-change ease-state-change">
+            <span class="text-label-sm">TITLE</span>
+          </button>
+          <button id="tab-btn-levels" data-view-tab="levels" role="tab" aria-selected="false" type="button" class="px-gutter-lg py-gutter-sm rounded-sm text-slate-muted hover:text-on-slate-card font-label uppercase transition-colors duration-state-change ease-state-change">
+            <span class="text-label-sm">LEVELS (11)</span>
+          </button>
+          <button id="tab-btn-play" data-view-tab="play" role="tab" aria-selected="false" type="button" class="px-gutter-lg py-gutter-sm rounded-sm text-slate-muted hover:text-on-slate-card font-label uppercase transition-colors duration-state-change ease-state-change">
+            <span class="text-label-sm">PLAY STAGE</span>
+          </button>
+        </div>
+      </nav>
+
+      <!-- Right: Shortcut Pill & Utility Icons -->
+      <div class="order-2 lg:order-3 flex items-center gap-gutter-sm">
+        <span class="hidden xl:inline-flex items-center px-gutter-md py-gutter-xs rounded-full bg-slate-card border border-slate-border font-mono text-mono-sm text-slate-muted">
+          WASD / Arrows • Space Jump
+        </span>
+        <button id="nav-sfx-btn" type="button" aria-label="Toggle sound effects" title="Toggle Sound Effects" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-slate-card border border-slate-border text-on-slate-card hover:bg-primary hover:border-primary transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">volume_up</span>
+        </button>
+        <button id="nav-help-btn" type="button" aria-label="How to play" title="How to Play" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-slate-card border border-slate-border text-on-slate-card hover:bg-secondary hover:border-secondary transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">help</span>
+        </button>
+        <button id="nav-fullscreen-btn" type="button" aria-label="Toggle fullscreen" title="Toggle Fullscreen" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-slate-card border border-slate-border text-on-slate-card hover:bg-slate-border transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">fullscreen</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 1: BOUNCE — TITLE SCREEN                                         -->
+  <!-- ===================================================================== -->
+  <section id="view-title" aria-label="Title screen" class="relative flex-1 bg-sky-canvas overflow-hidden flex flex-col items-center justify-center px-gutter-lg py-section">
+    <!-- Daytime Flat-Vector Animated World Canvas Background -->
+    <canvas id="title-world-canvas" class="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true"></canvas>
+
+    <!-- Foreground Overlay Stack -->
+    <div class="relative z-10 w-full max-w-[440px] flex flex-col items-center gap-gutter-lg">
+      <!-- Top Floating Badge -->
+      <div class="inline-flex items-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-full bg-slate-nav border border-slate-border shadow-lg">
+        <span class="material-symbols-outlined text-accent text-title-md" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">emoji_events</span>
+        <span id="title-best-badge" class="font-mono text-mono-sm text-on-slate-nav uppercase tracking-wider tabular-nums">
+          ALL-TIME BEST: 0 PTS • NOKIA LEGEND HALL
+        </span>
+      </div>
+
+      <!-- Center Title Modal Card (~420px wide, #26303E) -->
+      <div aria-labelledby="title-modal-heading" class="w-full max-w-[420px] bg-slate-card border border-slate-border rounded-lg p-gutter-xl shadow-2xl flex flex-col gap-gutter-lg">
+        <!-- Title Header with Glossy Red Ball -->
+        <div class="flex items-center gap-gutter-lg">
+          <div class="w-16 h-16 rounded-full glossy-ball shrink-0 flex items-center justify-center" aria-hidden="true"></div>
+          <div class="flex flex-col gap-gutter-xs">
+            <h1 id="title-modal-heading" class="font-headline text-display-lg-mobile md:text-display-lg text-on-slate-card uppercase tracking-tight leading-none">
+              BOUNCE
+            </h1>
+            <p class="font-mono text-mono-sm text-accent uppercase tracking-wider">
+              • MODERN PHYSICS VECTOR ENGINE 2.4 •
+            </p>
+          </div>
+        </div>
+
+        <!-- Inner Status Pill -->
+        <div class="flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-md bg-slate-nav border border-slate-border">
+          <span class="material-symbols-outlined text-accent text-title-md" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">bolt</span>
+          <span id="title-ready-label" class="font-mono text-mono-sm text-on-slate-nav uppercase tracking-wide">
+            READY: STAGE 01 — SUNNY PLAINS
+          </span>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-col gap-gutter-md">
+          <button id="title-play-btn" type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-md bg-primary hover:bg-primary-hover active:scale-95 text-on-primary font-label uppercase transition-transform duration-state-change ease-state-change shadow-md">
+            <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">play_arrow</span>
+            <span class="text-label-lg">PLAY GAME</span>
+          </button>
+
+          <button id="title-levels-btn" type="button" class="w-full inline-flex items-center justify-between gap-gutter-sm px-gutter-xl py-gutter-md rounded-md bg-secondary hover:bg-secondary-hover active:scale-95 text-on-secondary font-label uppercase transition-transform duration-state-change ease-state-change">
+            <span class="text-label-lg">LEVEL SELECT</span>
+            <span class="font-mono text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-slate-nav text-accent uppercase tabular-nums">11 STAGES</span>
+          </button>
+
+          <div class="grid grid-cols-2 gap-gutter-md">
+            <button id="title-how-btn" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-md bg-slate-nav hover:bg-slate-border border border-slate-border text-on-slate-nav font-label uppercase transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-md text-slate-muted" aria-hidden="true">help</span>
+              <span class="text-label-sm">HOW TO PLAY</span>
+            </button>
+            <button id="title-sfx-btn" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-md bg-slate-nav hover:bg-slate-border border border-slate-border text-on-slate-nav font-label uppercase transition-colors duration-state-change ease-state-change">
+              <span id="title-sfx-icon" class="material-symbols-outlined text-title-md text-accent" aria-hidden="true">volume_up</span>
+              <span id="title-sfx-label" class="text-label-sm">SFX: ON</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Footer Hint -->
+        <p class="font-mono text-mono-sm text-slate-muted text-center uppercase tracking-wide pt-gutter-sm border-t border-slate-border">
+          PRESS [ENTER] OR [SPACE] TO START • KEYBOARD &amp; TOUCH SUPPORTED
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 2: BOUNCE — GAMEPLAY WORKSPACE                                   -->
+  <!-- ===================================================================== -->
+  <section id="view-play" aria-label="Gameplay workspace" class="hidden flex-1 flex flex-col bg-workspace-bg text-on-workspace-card">
+    <!-- Sub-Header Bar (White #FFFFFF) -->
+    <div aria-label="Stage status bar" class="w-full bg-workspace-card border-b border-workspace-border">
+      <div class="max-w-[1440px] mx-auto px-gutter-lg lg:px-page-margin py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex flex-wrap items-center gap-gutter-md">
+          <div id="engine-status-pill" class="inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-xs rounded-full bg-success-soft text-on-success-soft">
+            <span id="engine-status-dot" class="w-2 h-2 rounded-full bg-success inline-block" aria-hidden="true"></span>
+            <span id="engine-status-text" class="font-mono text-mono-sm uppercase">LIVE ENGINE // 60 FPS</span>
+          </div>
+          <h1 id="play-stage-heading" class="font-headline text-title-lg text-on-workspace-card uppercase tracking-tight">
+            STAGE 01 / SUNNY PLAINS
+          </h1>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-gutter-sm">
+          <span id="ball-form-badge" class="font-mono text-mono-sm px-gutter-md py-gutter-xs rounded-full bg-workspace-bg border border-workspace-border text-workspace-muted uppercase">
+            BALL FORM: STANDARD RUBBER
+          </span>
+          <button id="touch-hud-toggle" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-workspace-bg hover:bg-workspace-border border border-workspace-border text-on-workspace-card font-label uppercase transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md text-secondary" aria-hidden="true">touch_app</span>
+            <span class="text-label-sm">TOUCH HUD</span>
+          </button>
+          <button id="play-stages-btn" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-md bg-primary hover:bg-primary-hover text-on-primary font-label uppercase transition-colors duration-state-change ease-state-change">
+            <span class="text-label-sm">STAGES</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Two-Column Split Workspace -->
+    <main class="flex-1 w-full max-w-[1440px] mx-auto px-gutter-lg lg:px-page-margin py-gutter-xl">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+
+        <!-- Left Column (~70% -> 8/12): 16:9 Game Viewport & Telemetry Bar -->
+        <section aria-label="Game viewport" class="lg:col-span-8 flex flex-col gap-gutter-md">
+          <!-- 16:9 Game Canvas Container -->
+          <div class="relative w-full aspect-video rounded-lg overflow-hidden border border-workspace-border shadow-md bg-sky-canvas select-none">
+
+            <!-- Floating Top Canvas HUD Pill -->
+            <div class="absolute top-gutter-md left-gutter-md right-gutter-md z-20 flex items-center justify-between gap-gutter-sm px-gutter-md py-gutter-xs rounded-full bg-slate-nav/90 border border-slate-border text-on-slate-nav backdrop-blur-sm">
+              <div class="flex flex-wrap items-center gap-gutter-md md:gap-gutter-lg">
+                <div class="flex items-center gap-gutter-xs">
+                  <span class="font-label text-label-sm text-slate-muted uppercase">LIVES</span>
+                  <div id="hud-lives-dots" class="flex items-center gap-gutter-xs">
+                    <span class="w-2.5 h-2.5 rounded-full bg-primary inline-block"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-primary inline-block"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-primary inline-block"></span>
+                  </div>
+                </div>
+                <span id="hud-rings" class="font-mono text-mono-sm text-accent tabular-nums">0 / 6 RINGS</span>
+                <span id="hud-score-time" class="hidden sm:inline font-mono text-mono-sm text-on-slate-nav tabular-nums">
+                  SCORE: 000000 | TIME: 00:00
+                </span>
+              </div>
+
+              <div class="flex items-center gap-gutter-xs shrink-0">
+                <button id="hud-pause-btn" type="button" aria-label="Pause game" title="Pause / Resume [P]" class="w-7 h-7 rounded-full bg-slate-card hover:bg-primary border border-slate-border text-on-slate-card inline-flex items-center justify-center transition-colors duration-state-change ease-state-change">
+                  <span class="material-symbols-outlined text-body-md" aria-hidden="true">pause</span>
+                </button>
+                <button id="hud-restart-btn" type="button" aria-label="Restart stage" title="Restart Stage [R]" class="w-7 h-7 rounded-full bg-slate-card hover:bg-secondary border border-slate-border text-on-slate-card inline-flex items-center justify-center transition-colors duration-state-change ease-state-change">
+                  <span class="material-symbols-outlined text-body-md" aria-hidden="true">refresh</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Interactive 2D Platformer Canvas (960x540 internal 16:9) -->
+            <canvas id="game-canvas" width="960" height="540" class="w-full h-full block"></canvas>
+
+            <!-- Pause Overlay Banner inside Canvas -->
+            <div id="canvas-pause-overlay" class="hidden absolute inset-0 z-10 bg-slate-nav/60 backdrop-blur-[2px] flex items-center justify-center">
+              <div class="bg-slate-card border border-slate-border rounded-lg px-gutter-xl py-gutter-lg shadow-2xl text-center flex flex-col items-center gap-gutter-md">
+                <h2 class="font-headline text-headline-md text-on-slate-card uppercase tracking-wide">STAGE PAUSED</h2>
+                <p class="font-mono text-mono-sm text-slate-muted uppercase">PRESS [P] OR CLICK RESUME TO CONTINUE</p>
+                <button id="overlay-resume-btn" type="button" class="px-gutter-xl py-gutter-sm rounded-md bg-primary hover:bg-primary-hover active:scale-95 text-on-primary font-label uppercase transition-transform duration-state-change">
+                  <span class="text-label-lg">RESUME PLAY</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Touch Controls Overlay -->
+            <div id="touch-controls" class="absolute inset-x-gutter-md bottom-gutter-md z-20 flex items-end justify-between pointer-events-none">
+              <div class="flex items-center gap-gutter-sm pointer-events-auto">
+                <button id="touch-left" type="button" aria-label="Roll left" class="w-12 h-12 rounded-md bg-slate-nav/80 hover:bg-slate-nav active:scale-95 border border-slate-border text-on-slate-nav inline-flex items-center justify-center shadow-lg transition-transform duration-state-change ease-state-change">
+                  <span class="material-symbols-outlined text-headline-md" aria-hidden="true">chevron_left</span>
+                </button>
+                <button id="touch-right" type="button" aria-label="Roll right" class="w-12 h-12 rounded-md bg-slate-nav/80 hover:bg-slate-nav active:scale-95 border border-slate-border text-on-slate-nav inline-flex items-center justify-center shadow-lg transition-transform duration-state-change ease-state-change">
+                  <span class="material-symbols-outlined text-headline-md" aria-hidden="true">chevron_right</span>
+                </button>
+              </div>
+
+              <div class="flex items-end gap-gutter-sm pointer-events-auto">
+                <button id="mobile-form-toggle" type="button" aria-label="Switch ball form" class="px-gutter-md py-gutter-sm rounded-md bg-secondary/95 hover:bg-secondary active:scale-95 border border-on-secondary/30 text-on-secondary font-label text-label-sm uppercase shadow-lg transition-transform duration-state-change ease-state-change">
+                  FORM: RUBBER
+                </button>
+                <button id="touch-jump" type="button" aria-label="Jump" class="w-16 h-16 rounded-full bg-primary/95 hover:bg-primary active:scale-95 border-2 border-on-primary/30 text-on-primary flex flex-col items-center justify-center shadow-xl transition-transform duration-state-change ease-state-change">
+                  <span class="material-symbols-outlined text-title-lg leading-none" aria-hidden="true">arrow_upward</span>
+                  <span class="font-label text-label-sm uppercase leading-none">JUMP</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Footer Telemetry & Keycaps Card -->
+          <div class="bg-workspace-card border border-workspace-border rounded-lg p-gutter-lg shadow-sm flex flex-col gap-gutter-sm">
+            <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+              <span id="telemetry-line" class="font-mono text-mono-sm text-workspace-muted">
+                • ARCADE TELEMETRY Physics: 120Hz substep • Delta-time 60fps • Portal Locked
+              </span>
+              <span id="portal-status-pill" class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-primary-soft text-on-primary-soft uppercase tabular-nums">
+                06 RINGS REMAINING
+              </span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-gutter-lg pt-gutter-sm border-t border-workspace-border">
+              <span class="font-mono text-mono-sm text-on-workspace-card">[A][D]/[←][→] Roll</span>
+              <span class="font-mono text-mono-sm text-on-workspace-card">[SPACE]/[W]/[↑] Bounce</span>
+              <span class="font-mono text-mono-sm text-on-workspace-card">[B] Ball Form</span>
+              <span class="font-mono text-mono-sm text-on-workspace-card">[P] Pause</span>
+              <span class="font-mono text-mono-sm text-on-workspace-card">[R] Restart</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Right Column (~30% -> 4/12): Three Stacked White Sidebar Cards -->
+        <aside aria-label="Stage telemetry and controls" class="lg:col-span-4 flex flex-col gap-gutter-lg">
+
+          <!-- 1. Sector Card -->
+          <article class="bg-workspace-card border border-workspace-border rounded-lg p-gutter-xl shadow-sm flex flex-col gap-gutter-md">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <span id="sidebar-sector-code" class="font-mono text-mono-sm text-workspace-muted uppercase">MAP SECTOR 01</span>
+              <span id="sidebar-difficulty-badge" class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-success-soft text-on-success-soft uppercase">EASY</span>
+            </header>
+            <div>
+              <h2 id="sidebar-stage-title" class="font-headline text-title-lg text-on-workspace-card mb-gutter-xs">Sunny Plains</h2>
+              <p id="sidebar-stage-desc" class="font-body text-body-md text-workspace-muted">
+                Clear the checkered meadow gaps, collect all six golden rings, and unlock the exit tower.
+              </p>
+            </div>
+            <div class="flex flex-col gap-gutter-xs pt-gutter-xs">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-mono-sm text-workspace-muted uppercase">START</span>
+                <span id="sidebar-progress-pct" class="font-mono text-mono-sm text-workspace-muted tabular-nums">0%</span>
+                <span class="font-mono text-mono-sm text-workspace-muted uppercase">PORTAL</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-workspace-bg border border-workspace-border overflow-hidden">
+                <div id="sector-progress-bar" class="h-full bg-primary rounded-full transition-all duration-state-change" style="width: 10%;"></div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 2. Ball State & Powers Card -->
+          <article class="bg-workspace-card border border-workspace-border rounded-lg p-gutter-xl shadow-sm flex flex-col gap-gutter-md">
+            <header class="flex items-center justify-between">
+              <h2 class="font-headline text-title-lg text-on-workspace-card uppercase">Ball State &amp; Powers</h2>
+              <span class="font-mono text-mono-sm text-workspace-muted">[B]</span>
+            </header>
+
+            <div class="flex flex-col gap-gutter-sm">
+              <!-- Standard Rubber Density -->
+              <button id="state-rubber-btn" type="button" class="text-left p-gutter-md rounded-md bg-primary-soft border border-primary flex flex-col gap-gutter-xs transition-colors duration-state-change">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span class="font-title text-title-md text-on-primary-soft">Rubber Density</span>
+                  <span id="state-rubber-pill" class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-primary text-on-primary uppercase">ACTIVE</span>
+                </div>
+                <p id="state-rubber-desc" class="font-body text-body-sm text-on-primary-soft">Compact (36px), fast roll, sinks in water</p>
+              </button>
+
+              <!-- Inflated Beach Ball -->
+              <button id="state-beach-btn" type="button" class="text-left p-gutter-md rounded-md bg-workspace-bg border border-workspace-border flex flex-col gap-gutter-xs hover:border-secondary transition-colors duration-state-change">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span class="font-title text-title-md text-on-workspace-card">Beach Ball (Inflated)</span>
+                  <span id="state-beach-pill" class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-workspace-border text-workspace-muted uppercase">STANDBY</span>
+                </div>
+                <p id="state-beach-desc" class="font-body text-body-sm text-workspace-muted">Floats in water &amp; higher bounce (50px)</p>
+              </button>
+            </div>
+          </article>
+
+          <!-- 3. Quick Controls Card -->
+          <article class="bg-workspace-card border border-workspace-border rounded-lg p-gutter-xl shadow-sm flex flex-col gap-gutter-md">
+            <header>
+              <h2 class="font-headline text-title-lg text-on-workspace-card uppercase">Quick Controls</h2>
+            </header>
+
+            <footer class="grid grid-cols-2 gap-gutter-sm">
+              <button id="quick-pause-btn" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-md bg-workspace-bg hover:bg-workspace-border border border-workspace-border text-on-workspace-card font-label uppercase transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">pause</span>
+                <span class="text-label-sm">PAUSE</span>
+              </button>
+              <button id="quick-restart-btn" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-md bg-workspace-bg hover:bg-workspace-border border border-workspace-border text-on-workspace-card font-label uppercase transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">refresh</span>
+                <span class="text-label-sm">RESTART</span>
+              </button>
+              <button id="quick-sfx-btn" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-md bg-workspace-bg hover:bg-workspace-border border border-workspace-border text-on-workspace-card font-label uppercase transition-colors duration-state-change">
+                <span id="quick-sfx-icon" class="material-symbols-outlined text-title-md text-secondary" aria-hidden="true">volume_up</span>
+                <span id="quick-sfx-label" class="text-label-sm">SFX: ON</span>
+              </button>
+              <button id="quick-guide-btn" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-md bg-workspace-bg hover:bg-workspace-border border border-workspace-border text-on-workspace-card font-label uppercase transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-md text-secondary" aria-hidden="true">help</span>
+                <span class="text-label-sm">GUIDE</span>
+              </button>
+            </footer>
+          </article>
+        </aside>
+      </div>
+    </main>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 3: BOUNCE — LEVEL SELECT (11 STAGES)                             -->
+  <!-- ===================================================================== -->
+  <section id="view-levels" aria-label="Level select" class="hidden flex-1 flex flex-col bg-workspace-bg text-on-workspace-card">
+    <!-- Sub-Header Bar -->
+    <div aria-label="Campaign progress" class="w-full bg-workspace-card border-b border-workspace-border">
+      <div class="max-w-[1440px] mx-auto px-gutter-lg lg:px-page-margin py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <h1 class="font-headline text-headline-md text-on-workspace-card uppercase tracking-tight">
+            SECTOR CAMPAIGN — 11 STAGES
+          </h1>
+          <p id="campaign-summary-text" class="font-body text-body-sm text-workspace-muted">
+            0 stages cleared • 0 / 92 golden rings collected across Nokia Legend Hall
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-gutter-sm">
+          <button id="levels-resume-btn" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-md bg-primary hover:bg-primary-hover text-on-primary font-label uppercase transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">play_arrow</span>
+            <span class="text-label-sm">RESUME CURRENT</span>
+          </button>
+          <button id="levels-reset-save-btn" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-md bg-workspace-bg hover:bg-workspace-border border border-workspace-border text-on-workspace-card font-label uppercase transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md text-workspace-muted" aria-hidden="true">restart_alt</span>
+            <span class="text-label-sm">RESET PROGRESS</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Responsive Grid of 11 Stage Cards (01–11) -->
+    <main class="flex-1 w-full max-w-[1440px] mx-auto px-gutter-lg lg:px-page-margin py-gutter-xl">
+      <div id="levels-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-gutter-lg items-stretch">
+        <!-- Populated dynamically by js/app.js -->
+      </div>
+    </main>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- MODALS: GUIDE / STAGE CLEARED / GAME OVER                             -->
+  <!-- ===================================================================== -->
+
+  <!-- How To Play / Controls & Physics Modal -->
+  <dialog id="guide-dialog" class="bg-slate-card text-on-slate-card border border-slate-border rounded-lg p-gutter-xl max-w-md w-full shadow-2xl">
+    <header class="flex items-start justify-between gap-gutter-md mb-gutter-lg">
+      <div>
+        <h2 class="font-headline text-headline-md text-on-slate-card uppercase">CONTROLS &amp; PHYSICS</h2>
+        <p class="font-body text-body-sm text-slate-muted">Master momentum, rings, and ball density.</p>
+      </div>
+      <button id="close-guide-btn" type="button" aria-label="Close dialog" class="w-8 h-8 rounded-full bg-slate-nav border border-slate-border text-slate-muted hover:text-on-slate-card inline-flex items-center justify-center">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+      </button>
+    </header>
+    <div class="flex flex-col gap-gutter-sm mb-gutter-xl">
+      <div class="flex items-center justify-between p-gutter-md rounded-md bg-slate-nav border border-slate-border">
+        <span class="font-body text-body-sm text-slate-muted">Roll Left / Right</span>
+        <span class="font-mono text-mono-sm text-on-slate-nav">[A][D] or [←][→]</span>
+      </div>
+      <div class="flex items-center justify-between p-gutter-md rounded-md bg-slate-nav border border-slate-border">
+        <span class="font-body text-body-sm text-slate-muted">Bounce / Jump</span>
+        <span class="font-mono text-mono-sm text-on-slate-nav">[SPACE] / [W] / [↑]</span>
+      </div>
+      <div class="flex items-center justify-between p-gutter-md rounded-md bg-slate-nav border border-slate-border">
+        <span class="font-body text-body-sm text-slate-muted">Switch Ball Density</span>
+        <span class="font-mono text-mono-sm text-on-slate-nav">[B] or Sidebar / Pads</span>
+      </div>
+      <div class="flex items-center justify-between p-gutter-md rounded-md bg-slate-nav border border-slate-border">
+        <span class="font-body text-body-sm text-slate-muted">Rubber vs Beach Ball</span>
+        <span class="font-mono text-mono-sm text-slate-muted text-right">Rubber sinks; Beach floats</span>
+      </div>
+      <div class="flex items-center justify-between p-gutter-md rounded-md bg-slate-nav border border-slate-border">
+        <span class="font-body text-body-sm text-slate-muted">Goal</span>
+        <span class="font-mono text-mono-sm text-accent">Collect all rings → Portal</span>
+      </div>
+    </div>
+    <footer class="flex justify-end gap-gutter-sm">
+      <button id="guide-action-btn" type="button" class="px-gutter-lg py-gutter-sm rounded-md bg-primary hover:bg-primary-hover text-on-primary font-label uppercase">
+        <span id="guide-action-label" class="text-label-lg">START STAGE</span>
+      </button>
+    </footer>
+  </dialog>
+
+  <!-- Stage Cleared Modal -->
+  <dialog id="stage-cleared-dialog" class="bg-slate-card text-on-slate-card border border-slate-border rounded-lg p-gutter-xl max-w-md w-full shadow-2xl">
+    <header class="flex items-start justify-between gap-gutter-md mb-gutter-lg">
+      <div>
+        <h2 class="font-headline text-headline-md text-accent uppercase">STAGE CLEARED!</h2>
+        <p id="cleared-stage-subtitle" class="font-body text-body-sm text-slate-muted">Stage 01 — Sunny Plains</p>
+      </div>
+      <span class="material-symbols-outlined text-accent text-headline-lg" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">emoji_events</span>
+    </header>
+    <div class="flex flex-col gap-gutter-sm mb-gutter-xl">
+      <div class="flex items-center justify-between p-gutter-md rounded-md bg-slate-nav border border-slate-border">
+        <span class="font-body text-body-sm text-slate-muted">Rings Collected</span>
+        <span id="cleared-rings-val" class="font-mono text-mono-md text-accent tabular-nums">06 / 06</span>
+      </div>
+      <div class="flex items-center justify-between p-gutter-md rounded-md bg-slate-nav border border-slate-border">
+        <span class="font-body text-body-sm text-slate-muted">Time Bonus</span>
+        <span id="cleared-bonus-val" class="font-mono text-mono-md text-on-slate-nav tabular-nums">+1,200 PTS</span>
+      </div>
+      <div class="flex items-center justify-between p-gutter-md rounded-md bg-slate-nav border border-slate-border">
+        <span class="font-body text-body-sm text-slate-muted">Stage Score</span>
+        <span id="cleared-total-val" class="font-mono text-mono-md text-accent tabular-nums">04,200 PTS</span>
+      </div>
+    </div>
+    <footer class="flex items-center justify-end gap-gutter-sm">
+      <button id="cleared-replay-btn" type="button" class="px-gutter-lg py-gutter-sm rounded-md bg-slate-nav hover:bg-slate-border border border-slate-border text-on-slate-nav font-label uppercase transition-colors">
+        <span class="text-label-lg">REPLAY</span>
+      </button>
+      <button id="cleared-next-btn" type="button" class="px-gutter-lg py-gutter-sm rounded-md bg-primary hover:bg-primary-hover text-on-primary font-label uppercase transition-colors">
+        <span id="cleared-next-label" class="text-label-lg">NEXT STAGE</span>
+      </button>
+    </footer>
+  </dialog>
+
+  <!-- Game Over Modal -->
+  <dialog id="game-over-dialog" class="bg-slate-card text-on-slate-card border border-slate-border rounded-lg p-gutter-xl max-w-md w-full shadow-2xl">
+    <header class="flex items-start justify-between gap-gutter-md mb-gutter-lg">
+      <div>
+        <h2 class="font-headline text-headline-md text-primary uppercase">GAME OVER</h2>
+        <p id="gameover-stage-subtitle" class="font-body text-body-sm text-slate-muted">Out of lives in Stage 01 — Sunny Plains</p>
+      </div>
+      <span class="material-symbols-outlined text-primary text-headline-lg" aria-hidden="true">warning</span>
+    </header>
+    <div class="flex flex-col gap-gutter-sm mb-gutter-xl">
+      <div class="flex items-center justify-between p-gutter-md rounded-md bg-slate-nav border border-slate-border">
+        <span class="font-body text-body-sm text-slate-muted">Final Score</span>
+        <span id="gameover-score-val" class="font-mono text-mono-md text-accent tabular-nums">00,000 PTS</span>
+      </div>
+      <div class="flex items-center justify-between p-gutter-md rounded-md bg-slate-nav border border-slate-border">
+        <span class="font-body text-body-sm text-slate-muted">Rings Collected</span>
+        <span id="gameover-rings-val" class="font-mono text-mono-md text-on-slate-nav tabular-nums">00 / 06</span>
+      </div>
+    </div>
+    <footer class="flex items-center justify-end gap-gutter-sm">
+      <button id="gameover-levels-btn" type="button" class="px-gutter-lg py-gutter-sm rounded-md bg-secondary hover:bg-secondary-hover text-on-secondary font-label uppercase transition-colors">
+        <span class="text-label-lg">LEVEL SELECT</span>
+      </button>
+      <button id="gameover-retry-btn" type="button" class="px-gutter-lg py-gutter-sm rounded-md bg-primary hover:bg-primary-hover text-on-primary font-label uppercase transition-colors">
+        <span class="text-label-lg">RETRY</span>
+      </button>
+    </footer>
+  </dialog>
+
+  <!-- Engine & Application Scripts (classic defer for file:// and HTTP compatibility) -->
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/levels.js"></script>
+  <script defer src="js/engine.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>

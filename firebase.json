@@ -1,0 +1,1 @@
+{"hosting":{"public":".","ignore":["firebase.json","**/.*","**/node_modules/**","Dockerfile","server.js","DESIGN.md","firebase-debug.log"]}} 

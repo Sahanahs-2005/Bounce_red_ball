@@ -1,0 +1,19 @@
+# Firebase local cache, emulator data, and debug logs
+.firebase/
+firebase-debug.log
+firebase-debug.*.log
+*.local
+
+# OS and editor clutter
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# Optional local environment / virtual env files
+.env
+.env.*
+.venv/
+venv/
+__pycache__/
